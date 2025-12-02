@@ -37,13 +37,19 @@
             inherit system;
           };
 
-          packages = {
+          packages = rec {
             manualWebsite = pkgs.callPackage ./pkgs/combined-website {
               channels = [
                 inputs.ctrl-os24-05
               ];
               # Used to change the release information details.
               nixpkgsUnstableVersion = inputs.nixpkgs.lib.trivial.release;
+            };
+            manualWebsiteExtended = manualWebsite.override {
+              channels = [
+                inputs.ctrl-os24-05
+                inputs.nixpkgs
+              ];
             };
           };
 
