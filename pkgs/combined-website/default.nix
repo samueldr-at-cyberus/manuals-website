@@ -1,13 +1,46 @@
 {
-  inputs,
+  lib,
+  stdenv,
   runCommand,
   formats,
   python3Packages,
+  channels,
 }:
 
 let
-  release-24-05 = "${inputs.ctrl-os24-05.lib.trivial.release}";
-  release-dir-24-05 = "ctrl-os-${release-24-05}";
+  inherit (stdenv.hostPlatform)
+    system
+    ;
+
+  channelsInfo = lib.listToAttrs (
+    map (
+      channel:
+      let
+        # Evaluate a bare NixOS system for some of its metadata.
+        # This gives us the `distroName` value.
+        nixos = (channel.legacyPackages.${system}.nixos { });
+        info = {
+          distro = nixos.config.system.nixos.distroName;
+          release = nixos.config.system.nixos.release;
+          name = "${info.distro} ${info.release}";
+          dir = lib.concatStringsSep "-" [
+            (lib.toLower (lib.replaceStrings [ "-" "_" ] [ "" "" ] info.distro))
+            info.release
+          ];
+        };
+      in
+      {
+        name = info.dir;
+        value = {
+          docs = channel.htmlDocs;
+          inherit
+            info
+            ;
+        };
+      }
+    ) channels
+  );
+
   mkdocsConfig = (formats.yaml { }).generate "mkdocs.yml" {
     site_name = "CTRL-OS Manuals";
     site_description = "Manuals for the Cyberus Technology Resilient Linux Releases";
@@ -78,15 +111,21 @@ let
       {
         "CTRL-OS Nixpkgs Manuals" = [
           { "" = "manual.md"; }
-          { "CTRL-OS ${release-24-05}" = "${release-dir-24-05}/nixpkgs/manual.html"; }
-        ];
+        ]
+        ++ (lib.mapAttrsToList (_: channel: {
+          "${channel.info.name}" = "${channel.info.dir}/nixpkgs/manual.html";
+        }) channelsInfo);
       }
       {
         "CTRL-OS Manuals" = [
           { "" = "ctrl-os-manual.md"; }
-          { "CTRL-OS ${release-24-05} Manual" = "${release-dir-24-05}/nixos/index.html"; }
-          { "CTRL-OS ${release-24-05} Options" = "${release-dir-24-05}/nixos/options.html"; }
-        ];
+        ]
+        ++ (lib.concatLists (
+          lib.mapAttrsToList (_: channel: [
+            { "${channel.info.name} Manual" = "${channel.info.dir}/nixos/index.html"; }
+            { "${channel.info.name} Options" = "${channel.info.dir}/nixos/options.html"; }
+          ]) channelsInfo
+        ));
       }
       { "Legal Notice" = "https://cyberus-technology.de/en/legal-notice"; }
     ];
@@ -105,16 +144,27 @@ runCommand "manualWebsite"
     mkdir -p $out
     cp -vr --no-preserve=mode,ownership "$src" docs
     cp -v ${mkdocsConfig} mkdocs.yml
-    MANUAL_PATH=docs/${release-dir-24-05}
-    mkdir -p $MANUAL_PATH
-    mkdir -p $MANUAL_PATH/nixpkgs
-    mkdir -p $MANUAL_PATH/nixos
-    cp -vR --no-preserve=mode,ownership ${inputs.ctrl-os24-05.htmlDocs.nixpkgsManual}/share/doc/nixpkgs/manual.html $MANUAL_PATH/nixpkgs/
-    cp -vR --no-preserve=mode,ownership ${inputs.ctrl-os24-05.htmlDocs.nixpkgsManual}/share/doc/nixpkgs/*.js $MANUAL_PATH/nixpkgs/
-    cp -vR --no-preserve=mode,ownership ${inputs.ctrl-os24-05.htmlDocs.nixpkgsManual}/share/doc/nixpkgs/*.css $MANUAL_PATH/nixpkgs/
-    cp -vR --no-preserve=mode,ownership ${inputs.ctrl-os24-05.htmlDocs.nixosManual}/share/doc/nixos/*.html $MANUAL_PATH/nixos/
-    cp -vR --no-preserve=mode,ownership ${inputs.ctrl-os24-05.htmlDocs.nixosManual}/share/doc/nixos/*.js $MANUAL_PATH/nixos/
-    cp -vR --no-preserve=mode,ownership ${inputs.ctrl-os24-05.htmlDocs.nixosManual}/share/doc/nixos/*.css $MANUAL_PATH/nixos/
+
+    ${lib.concatMapStringsSep "\n" (channel: ''
+      (
+      printf '\nCopying manual for:\n'
+      printf ' - %s\n' ${lib.escapeShellArgs (lib.mapAttrsToList (k: v: "${k}: ${v}") channel.info)}
+      ${
+        # Import current manual's info in the scope for the shell.
+        lib.toShellVars channel.info
+      }
+      MANUAL_PATH="docs/$dir"
+      mkdir -p $MANUAL_PATH
+      mkdir -p $MANUAL_PATH/nixpkgs
+      mkdir -p $MANUAL_PATH/nixos
+      cp -vR --no-preserve=mode,ownership ${channel.docs.nixpkgsManual}/share/doc/nixpkgs/manual.html $MANUAL_PATH/nixpkgs/
+      cp -vR --no-preserve=mode,ownership ${channel.docs.nixpkgsManual}/share/doc/nixpkgs/*.js $MANUAL_PATH/nixpkgs/
+      cp -vR --no-preserve=mode,ownership ${channel.docs.nixpkgsManual}/share/doc/nixpkgs/*.css $MANUAL_PATH/nixpkgs/
+      cp -vR --no-preserve=mode,ownership ${channel.docs.nixosManual}/share/doc/nixos/*.html $MANUAL_PATH/nixos/
+      cp -vR --no-preserve=mode,ownership ${channel.docs.nixosManual}/share/doc/nixos/*.js $MANUAL_PATH/nixos/
+      cp -vR --no-preserve=mode,ownership ${channel.docs.nixosManual}/share/doc/nixos/*.css $MANUAL_PATH/nixos/
+      )
+    '') (lib.attrValues channelsInfo)}
 
     mkdocs build -f ./mkdocs.yml -s -d "$out"
   ''

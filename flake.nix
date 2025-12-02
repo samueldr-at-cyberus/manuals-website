@@ -39,9 +39,9 @@
 
           packages = {
             manualWebsite = pkgs.callPackage ./pkgs/combined-website {
-              inherit
-                inputs
-                ;
+              channels = [
+                inputs.ctrl-os24-05
+              ];
             };
           };
 
