@@ -42,6 +42,8 @@
               channels = [
                 inputs.ctrl-os24-05
               ];
+              # Used to change the release information details.
+              nixpkgsUnstableVersion = inputs.nixpkgs.lib.trivial.release;
             };
           };
 

@@ -5,6 +5,7 @@
   formats,
   python3Packages,
   channels,
+  nixpkgsUnstableVersion,
 }:
 
 let
@@ -21,7 +22,11 @@ let
         nixos = (channel.legacyPackages.${system}.nixos { });
         info = {
           distro = nixos.config.system.nixos.distroName;
-          release = nixos.config.system.nixos.release;
+          release =
+            if nixos.config.system.nixos.release == nixpkgsUnstableVersion then
+              "unstable"
+            else
+              nixos.config.system.nixos.release;
           name = "${info.distro} ${info.release}";
           dir = lib.concatStringsSep "-" [
             (lib.toLower (lib.replaceStrings [ "-" "_" ] [ "" "" ] info.distro))
@@ -32,7 +37,12 @@ let
       {
         name = info.dir;
         value = {
-          docs = channel.htmlDocs;
+          docs =
+            # 9ebed2c8ea6d93b9279b835a20b604c58394f1de, before 24.11, made `htmlDocs` contents systems-indexed.
+            if lib.isDerivation channel.htmlDocs.nixosManual then
+              channel.htmlDocs
+            else
+              (lib.mapAttrs (_: v: v.${system}) channel.htmlDocs);
           inherit
             info
             ;
