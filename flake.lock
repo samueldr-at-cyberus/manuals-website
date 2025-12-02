@@ -4,16 +4,12 @@
       "locked": {
         "lastModified": 1764666729,
         "narHash": "sha256-EQdQ1NElbHLnueh7yKblzebNE7LVJDoOAZYZR/nnQ4s=",
-        "owner": "cyberus-ctrl-os",
-        "repo": "nixpkgs",
-        "rev": "67493e73b548953f66484005c6fcd8af90798d03",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://channels.ctrl-os.com/permanent/ctrlos-67493e73b548953f66484005c6fcd8af90798d03.tar.xz"
       },
       "original": {
-        "owner": "cyberus-ctrl-os",
-        "ref": "ctrlos-24.05",
-        "repo": "nixpkgs",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://channels.ctrl-os.com/channel/ctrlos-24.05.tar.xz"
       }
     },
     "flake-compat": {
