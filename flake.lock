@@ -1,6 +1,6 @@
 {
   "nodes": {
-    "ctrl-os24-05": {
+    "ctrlos-2405": {
       "locked": {
         "lastModified": 1764666729,
         "narHash": "sha256-EQdQ1NElbHLnueh7yKblzebNE7LVJDoOAZYZR/nnQ4s=",
@@ -123,7 +123,7 @@
     },
     "root": {
       "inputs": {
-        "ctrl-os24-05": "ctrl-os24-05",
+        "ctrlos-2405": "ctrlos-2405",
         "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs",
         "preCommitHooksNix": "preCommitHooksNix"
