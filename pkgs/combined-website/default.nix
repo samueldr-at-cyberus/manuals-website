@@ -1,12 +1,14 @@
 {
-  pkgs,
   inputs,
+  runCommand,
+  formats,
+  python3Packages,
 }:
 
 let
   release-24-05 = "${inputs.ctrl-os24-05.lib.trivial.release}";
   release-dir-24-05 = "ctrl-os-${release-24-05}";
-  mkdocsConfig = (pkgs.formats.yaml { }).generate "mkdocs.yml" {
+  mkdocsConfig = (formats.yaml { }).generate "mkdocs.yml" {
     site_name = "CTRL-OS Manuals";
     site_description = "Manuals for the Cyberus Technology Resilient Linux Releases";
     site_author = "Cyberus Technology GmbH";
@@ -90,10 +92,10 @@ let
     ];
   };
 in
-pkgs.runCommand "manualWebsite"
+runCommand "manualWebsite"
   {
     src = ../../docs;
-    nativeBuildInputs = with pkgs.python3Packages; [
+    nativeBuildInputs = with python3Packages; [
       mkdocs
       mkdocs-material
       mkdocs-material-extensions

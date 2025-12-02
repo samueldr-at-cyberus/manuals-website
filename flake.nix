@@ -40,7 +40,6 @@
           packages = {
             manualWebsite = pkgs.callPackage ./pkgs/combined-website {
               inherit
-                pkgs
                 inputs
                 ;
             };
