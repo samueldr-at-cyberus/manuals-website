@@ -3,7 +3,7 @@
 
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
-    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     ctrl-os24-05.url = "github:cyberus-ctrl-os/nixpkgs?ref=ctrlos-24.05";
     preCommitHooksNix = {
       url = "github:cachix/git-hooks.nix";
